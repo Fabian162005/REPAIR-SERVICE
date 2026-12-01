@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 
 import configService from "../services/configService";
-import cajaService from "../../caja/Services/CajaService";
+import cajaService from "../../caja/services/CajaService";
 import obtenerMensajeError from "../../../utils/obtenerMensajeError";
 import pedirClave from "../../../utils/pedirClave";
 import useAuthStore from "../../../store/authStore";
@@ -47,7 +47,6 @@ function PerfilTab({ esAdmin }) {
         try {
             const res = await configService.guardarPerfil({ ...form, clave_permiso: clave });
 
-            // Actualiza el nombre guardado en el navegador
             const { token } = useAuthStore.getState();
             useAuthStore.getState().login(token, res.user);
 
@@ -207,7 +206,13 @@ function SeguridadTab({ esAdmin }) {
 
 function NegocioTab() {
 
-    const [form, setForm] = useState({ nombre: "", ruc: "", direccion: "", telefono: "" });
+    const vacio = {
+        nombre: "", ruc: "", direccion: "", telefono: "",
+        garantia_dias: 30,
+        cond_rec_tec: "", cond_rec_veh: "", cond_entrega: "",
+    };
+
+    const [form, setForm] = useState(vacio);
     const [logo, setLogo] = useState(null);
 
     const aplicar = (n) => {
@@ -216,6 +221,10 @@ function NegocioTab() {
             ruc: n.ruc || "",
             direccion: n.direccion || "",
             telefono: n.telefono || "",
+            garantia_dias: n.garantia_dias ?? 30,
+            cond_rec_tec: n.cond_rec_tec || "",
+            cond_rec_veh: n.cond_rec_veh || "",
+            cond_entrega: n.cond_entrega || "",
         });
         setLogo(n.logo_url);
     };
@@ -256,44 +265,81 @@ function NegocioTab() {
     };
 
     return (
-        <div className="row">
+        <form onSubmit={guardar}>
+            <div className="row">
 
-            <div className="col-md-6">
-                <form onSubmit={guardar}>
+                <div className="col-md-6">
+
                     <div className="mb-3">
                         <label className="form-label">Nombre del negocio</label>
                         <input className="form-control" name="nombre" value={form.nombre} onChange={cambiar} required />
                     </div>
+
                     <div className="mb-3">
                         <label className="form-label">RUC</label>
                         <input className="form-control" name="ruc" value={form.ruc} onChange={cambiar} />
                     </div>
+
                     <div className="mb-3">
                         <label className="form-label">Dirección</label>
                         <input className="form-control" name="direccion" value={form.direccion} onChange={cambiar} />
                     </div>
+
                     <div className="mb-3">
                         <label className="form-label">Teléfono</label>
                         <input className="form-control" name="telefono" value={form.telefono} onChange={cambiar} />
                     </div>
-                    <button className="btn btn-primary">Guardar datos</button>
-                </form>
-            </div>
 
-            <div className="col-md-6">
-                <label className="form-label">Logo</label>
+                    <div className="mb-3">
+                        <label className="form-label">Días de garantía por defecto</label>
+                        <input type="number" min="0" className="form-control" name="garantia_dias" value={form.garantia_dias} onChange={cambiar} />
+                        <small className="text-muted">Se usa en el acta de entrega si la orden no tiene garantía propia.</small>
+                    </div>
 
-                <div className="border rounded p-3 text-center mb-3" style={{ minHeight: 160 }}>
-                    {logo
-                        ? <img src={logo} alt="Logo" style={{ maxWidth: "100%", maxHeight: 140 }} />
-                        : <span className="text-muted">Sin logo</span>}
                 </div>
 
-                <input type="file" className="form-control" accept="image/png,image/jpeg,image/webp" onChange={subir} />
-                <small className="text-muted">PNG, JPG o WEBP, hasta 1 MB. Aparecerá en los PDFs.</small>
+                <div className="col-md-6">
+
+                    <label className="form-label">Logo</label>
+
+                    <div className="border rounded p-3 text-center mb-3" style={{ minHeight: 160 }}>
+                        {logo
+                            ? <img src={logo} alt="Logo" style={{ maxWidth: "100%", maxHeight: 140 }} />
+                            : <span className="text-muted">Sin logo</span>}
+                    </div>
+
+                    <input type="file" className="form-control" accept="image/png,image/jpeg,image/webp" onChange={subir} />
+                    <small className="text-muted">PNG, JPG o WEBP, hasta 1 MB. Aparece en los PDFs.</small>
+
+                </div>
+
             </div>
 
-        </div>
+            <hr />
+
+            <h5>Condiciones impresas en los documentos</h5>
+            <p className="text-muted">
+                Una condición por línea. Si dejas un cuadro vacío, se usa el texto base.
+                Conviene que un profesional revise estas cláusulas.
+            </p>
+
+            <div className="mb-3">
+                <label className="form-label">Recepción · Servicio técnico</label>
+                <textarea className="form-control" rows="6" name="cond_rec_tec" value={form.cond_rec_tec} onChange={cambiar} />
+            </div>
+
+            <div className="mb-3">
+                <label className="form-label">Recepción · Taller vehicular</label>
+                <textarea className="form-control" rows="6" name="cond_rec_veh" value={form.cond_rec_veh} onChange={cambiar} />
+            </div>
+
+            <div className="mb-3">
+                <label className="form-label">Acta de entrega</label>
+                <textarea className="form-control" rows="4" name="cond_entrega" value={form.cond_entrega} onChange={cambiar} />
+            </div>
+
+            <button className="btn btn-primary">Guardar</button>
+        </form>
     );
 }
 

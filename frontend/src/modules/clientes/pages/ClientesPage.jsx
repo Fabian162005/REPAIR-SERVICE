@@ -7,26 +7,43 @@ import {
 } from "../../../services/clienteService";
 
 import ClienteModal from "../components/ClienteModal";
+import obtenerMensajeError from "../../../utils/obtenerMensajeError";
+import useAuthStore from "../../../store/authStore";
 
 const ClientesPage = () => {
+
+  const esAdmin = useAuthStore((s) => s.user?.rol) === "ADMIN";
 
   const [clientes, setClientes] = useState([]);
   const [buscar, setBuscar] = useState("");
 
+  const [pagina, setPagina] = useState(1);
+  const [ultimaPagina, setUltimaPagina] = useState(1);
+  const [total, setTotal] = useState(0);
+
   const [showModal, setShowModal] = useState(false);
   const [clienteEditar, setClienteEditar] = useState(null);
 
-  const cargarClientes = async () => {
+  const cargarClientes = async (p = pagina) => {
 
     try {
 
-      const data = await obtenerClientes(buscar);
+      const data = await obtenerClientes(buscar, p);
 
-      setClientes(data.data);
+      setClientes(data.data || []);
+      setPagina(data.current_page || 1);
+      setUltimaPagina(data.last_page || 1);
+      setTotal(data.total ?? 0);
 
     } catch (error) {
 
       console.error(error);
+
+      Swal.fire(
+        "Error",
+        obtenerMensajeError(error, "No se pudieron cargar los clientes."),
+        "error"
+      );
 
     }
 
@@ -34,7 +51,7 @@ const ClientesPage = () => {
 
   useEffect(() => {
 
-    cargarClientes();
+    cargarClientes(1);
 
   }, []);
 
@@ -42,7 +59,7 @@ const ClientesPage = () => {
 
     e.preventDefault();
 
-    cargarClientes();
+    cargarClientes(1);
 
   };
 
@@ -70,15 +87,16 @@ const ClientesPage = () => {
         showConfirmButton: false,
       });
 
-      cargarClientes();
+      // Si era el último de la página, retrocede una
+      cargarClientes(clientes.length === 1 && pagina > 1 ? pagina - 1 : pagina);
 
     } catch (error) {
 
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: "No se pudo eliminar el cliente",
-      });
+      Swal.fire(
+        "No se pudo eliminar",
+        obtenerMensajeError(error, "No se pudo eliminar el cliente."),
+        "error"
+      );
 
     }
 
@@ -86,28 +104,26 @@ const ClientesPage = () => {
 
   return (
 
-      <>
+    <>
 
-    <div className="container-fluid">
-
+      <div className="container-fluid">
 
         <div className="d-flex justify-content-between align-items-center mb-4">
 
-          <h2>Clientes</h2>
+          <div>
+            <h2 className="mb-0">Clientes</h2>
+            <small className="text-muted">{total} registrado(s)</small>
+          </div>
 
           <button
             className="btn btn-primary"
             onClick={() => {
-
-                setClienteEditar(null);
-
-                setShowModal(true);
-
+              setClienteEditar(null);
+              setShowModal(true);
             }}
-            >
+          >
             Nuevo Cliente
-            </button>
-
+          </button>
 
         </div>
 
@@ -118,7 +134,7 @@ const ClientesPage = () => {
             <input
               type="text"
               className="form-control"
-              placeholder="Buscar cliente..."
+              placeholder="Buscar por nombre, documento o celular..."
               value={buscar}
               onChange={(e) => setBuscar(e.target.value)}
             />
@@ -133,7 +149,7 @@ const ClientesPage = () => {
 
         <div className="table-responsive">
 
-          <table className="table table-bordered table-hover">
+          <table className="table table-bordered table-hover align-middle">
 
             <thead className="table-dark">
 
@@ -149,6 +165,14 @@ const ClientesPage = () => {
             </thead>
 
             <tbody>
+
+              {clientes.length === 0 && (
+                <tr>
+                  <td colSpan="6" className="text-center">
+                    No hay clientes
+                  </td>
+                </tr>
+              )}
 
               {clientes.map((cliente) => (
 
@@ -170,24 +194,24 @@ const ClientesPage = () => {
 
                   <td>
 
-                   <button
-                    className="btn btn-warning btn-sm me-2"
-                    onClick={() => {
-
-                        setClienteEditar(cliente);
-
-                        setShowModal(true);
-
-                    }}
-                    >
-                    Editar
-                    </button>
                     <button
-                      className="btn btn-danger btn-sm"
-                      onClick={() => handleEliminar(cliente.id)}
+                      className="btn btn-warning btn-sm me-2"
+                      onClick={() => {
+                        setClienteEditar(cliente);
+                        setShowModal(true);
+                      }}
                     >
-                      Eliminar
+                      Editar
                     </button>
+
+                    {esAdmin && (
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleEliminar(cliente.id)}
+                      >
+                        Eliminar
+                      </button>
+                    )}
 
                   </td>
 
@@ -201,19 +225,46 @@ const ClientesPage = () => {
 
         </div>
 
+        <div className="d-flex justify-content-between align-items-center">
+
+          <small className="text-muted">
+            Página {pagina} de {ultimaPagina}
+          </small>
+
+          <div className="btn-group">
+            <button
+              className="btn btn-outline-secondary btn-sm"
+              disabled={pagina <= 1}
+              onClick={() => cargarClientes(pagina - 1)}
+            >
+              Anterior
+            </button>
+            <button
+              className="btn btn-outline-secondary btn-sm"
+              disabled={pagina >= ultimaPagina}
+              onClick={() => cargarClientes(pagina + 1)}
+            >
+              Siguiente
+            </button>
+          </div>
+
+        </div>
+
       </div>
 
-   {showModal && (
-      <ClienteModal
-        clienteEditar={clienteEditar}
-        onClose={() => {
-          setShowModal(false);
-          setClienteEditar(null);
-        }}
-        onSuccess={cargarClientes}
-      />
-    )}
-  </>
-);
-}
+      {showModal && (
+        <ClienteModal
+          clienteEditar={clienteEditar}
+          onClose={() => {
+            setShowModal(false);
+            setClienteEditar(null);
+          }}
+          onSuccess={() => cargarClientes()}
+        />
+      )}
+
+    </>
+  );
+};
+
 export default ClientesPage;

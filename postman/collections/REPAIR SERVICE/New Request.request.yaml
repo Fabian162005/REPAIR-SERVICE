@@ -1,0 +1,8 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/orden-pagos/ID
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: 129|1WlOsluoAD2CXe0f6kJmbf29ZGkqEYT3ZPJjksZFea312b06
+order: 12000

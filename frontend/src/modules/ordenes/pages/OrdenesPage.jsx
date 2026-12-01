@@ -48,35 +48,35 @@ export default function OrdenesPage() {
     const [ordenEditar, setOrdenEditar] = useState(null);
     const [showDetalle, setShowDetalle] = useState(false);
     const [ordenDetalle, setOrdenDetalle] = useState(null);
+    const [pagina, setPagina] = useState(1);
+    const [ultimaPagina, setUltimaPagina] = useState(1);
 
-    const cargarOrdenes = async () => {
-        try {
-            const response = await getOrdenes(buscar);
+  const cargarOrdenes = async (p = pagina) => {
+    try {
+        const response = await getOrdenes(buscar, rubro, p);
 
-            setOrdenes(
-                (response.data.data || []).filter(
-                    (orden) => orden.tipo_rubro === rubro
-                )
-            );
+        setOrdenes(response.data.data || []);
+        setPagina(response.data.current_page || 1);
+        setUltimaPagina(response.data.last_page || 1);
 
-        } catch (error) {
-            console.error(error);
-            Swal.fire(
-                "Error",
-                obtenerMensajeError(error, "No se pudieron cargar las órdenes."),
-                "error"
-            );
-        }
-    };
+    } catch (error) {
+        console.error(error);
+        Swal.fire(
+            "Error",
+            obtenerMensajeError(error, "No se pudieron cargar las órdenes."),
+            "error"
+        );
+    }
+};
 
-    useEffect(() => {
-        cargarOrdenes();
-    }, [rubro]);
+useEffect(() => {
+    cargarOrdenes(1);
+}, [rubro]);
 
-    const handleBuscar = (e) => {
-        e.preventDefault();
-        cargarOrdenes();
-    };
+const handleBuscar = (e) => {
+    e.preventDefault();
+    cargarOrdenes(1);
+};
 
     const handleDetalle = async (id) => {
         try {
@@ -378,6 +378,31 @@ export default function OrdenesPage() {
 
                     </table>
 
+                    <div className="d-flex justify-content-between align-items-center">
+
+                        <small className="text-muted">
+                            Página {pagina} de {ultimaPagina}
+                        </small>
+
+                        <div className="btn-group">
+                            <button
+                                className="btn btn-outline-secondary btn-sm"
+                                disabled={pagina <= 1}
+                                onClick={() => cargarOrdenes(pagina - 1)}
+                            >
+                                Anterior
+                            </button>
+                            <button
+                                className="btn btn-outline-secondary btn-sm"
+                                disabled={pagina >= ultimaPagina}
+                                onClick={() => cargarOrdenes(pagina + 1)}
+                            >
+                                Siguiente
+                            </button>
+                        </div>
+
+                    </div>
+
                 </div>
 
             </div>
@@ -390,8 +415,7 @@ export default function OrdenesPage() {
                         setOrdenEditar(null);
                     }}
                     orden={ordenEditar}
-                    onSuccess={cargarOrdenes}
-                />
+                    onSuccess={() => cargarOrdenes()}                />
             )}
 
             <OrdenDetalleModal

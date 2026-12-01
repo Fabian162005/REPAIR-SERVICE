@@ -88,23 +88,33 @@ public function cambiarEstado(Request $request, string $id)
 }
 
     public function index(Request $request)
-    {
-        $buscar = $request->buscar;
+{
+    $buscar = $request->buscar;
 
-        $ordenes = OrdenServicio::with([
-            'cliente', 'equipo', 'vehiculo', 'usuario', 'tecnico', 'archivos', 'pagos'
-        ])
-            ->when($buscar, function ($query) use ($buscar) {
-                $query->where(function ($q) use ($buscar) {
-                    $q->where('codigo_orden', 'LIKE', "%{$buscar}%")
-                      ->orWhere('falla_reportada', 'LIKE', "%{$buscar}%");
-                });
-            })
-            ->latest()
-            ->paginate(10);
+    // Una cuenta de un solo rubro siempre se filtra por ese rubro
+    $plan  = app(\App\Services\PlanService::class);
+    $rubro = $request->tipo_rubro ?: ($plan->rubros() !== 'AMBOS' ? $plan->rubros() : null);
 
-        return response()->json($ordenes);
-    }
+    $ordenes = OrdenServicio::with([
+        'cliente', 'equipo', 'vehiculo', 'usuario', 'tecnico', 'archivos', 'pagos'
+    ])
+        ->when($rubro, fn ($q) => $q->where('tipo_rubro', $rubro))
+        ->when($buscar, function ($query) use ($buscar) {
+            $query->where(function ($q) use ($buscar) {
+                $q->where('codigo_orden', 'LIKE', "%{$buscar}%")
+                  ->orWhere('falla_reportada', 'LIKE', "%{$buscar}%")
+                  ->orWhereHas('cliente', function ($c) use ($buscar) {
+                      $c->where('nombres', 'LIKE', "%{$buscar}%")
+                        ->orWhere('apellidos', 'LIKE', "%{$buscar}%")
+                        ->orWhere('numero_documento', 'LIKE', "%{$buscar}%");
+                  });
+            });
+        })
+        ->latest()
+        ->paginate(10);
+
+    return response()->json($ordenes);
+}
 
     public function store(StoreOrdenServicioRequest $request)
     {
@@ -314,9 +324,12 @@ public function cambiarEstado(Request $request, string $id)
             $this->cajaService->anularPorOrden($orden, $forzar);
             $this->repuestoService->revertir($orden);
 
-            if ($forzar) {
-                Auditoria::registrar('ELIMINAR_ORDEN', 'orden', $orden->id, ['codigo' => $orden->codigo_orden]);
-            }
+            Auditoria::registrar('ELIMINAR_ORDEN', 'orden', $orden->id, [
+                'codigo'      => $orden->codigo_orden,
+                'total'       => (float) $orden->total,
+                'estado_pago' => $orden->estado_pago,
+                'con_clave'   => $forzar,
+            ]);
 
             $orden->delete();
         });

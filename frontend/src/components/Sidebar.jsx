@@ -78,6 +78,12 @@ function Sidebar() {
                     }
                 </Link>
 
+                {esAdmin && (
+                    <Link className="sidebar-link" to="/categorias">
+                        Categorías
+                    </Link>
+                )}
+
                 <Link className="sidebar-link" to="/ventas">
                     Venta de repuestos
                 </Link>

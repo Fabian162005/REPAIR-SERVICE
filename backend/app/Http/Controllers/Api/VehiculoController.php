@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Vehiculo;
 use Illuminate\Http\Request;
+use App\Models\Auditoria;
+use App\Models\OrdenServicio;
+
 
 class VehiculoController extends Controller
 {
@@ -148,16 +151,24 @@ class VehiculoController extends Controller
         ]);
     }
 
-    public function destroy(
-        Vehiculo $vehiculo
-    ) {
+   public function destroy(string $id)
+{
+    $vehiculo = Vehiculo::findOrFail($id);
 
-        $vehiculo->update([
-            'activo' => false
-        ]);
+    $ordenes = OrdenServicio::where('vehiculo_id', $vehiculo->id)->count();
 
+    if ($ordenes > 0) {
         return response()->json([
-            'message' => 'Vehículo desactivado correctamente'
-        ]);
+            'message' => "No se puede eliminar: el vehículo figura en {$ordenes} orden(es) de servicio. Se conserva para no perder el historial."
+        ], 422);
     }
+
+    Auditoria::registrar('ELIMINAR_VEHICULO', 'vehiculo', $vehiculo->id, [
+        'placa' => $vehiculo->placa,
+    ]);
+
+    $vehiculo->delete();
+
+    return response()->json(['message' => 'Vehículo eliminado correctamente']);
+}
 }

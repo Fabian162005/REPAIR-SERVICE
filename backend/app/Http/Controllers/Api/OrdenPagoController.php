@@ -87,13 +87,14 @@ public function __construct(
 
             $this->cajaService->anularPorPago($pago, $forzar);
 
-            if ($forzar) {
-                Auditoria::registrar('ELIMINAR_PAGO', 'pago', $pago->id, [
-                    'orden_id' => $pago->orden_servicio_id,
-                    'monto'    => (float) $pago->monto,
-                    'metodo'   => $pago->metodo_pago,
-                ]);
-            }
+           $this->cajaService->anularPorPago($pago, $forzar);
+
+            Auditoria::registrar('ELIMINAR_PAGO', 'pago', $pago->id, [
+                'orden_id'  => $pago->orden_servicio_id,
+                'monto'     => (float) $pago->monto,
+                'metodo'    => $pago->metodo_pago,
+                'con_clave' => $forzar,
+            ]);
 
             $pago->delete();
 

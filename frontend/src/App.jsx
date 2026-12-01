@@ -21,6 +21,7 @@ import VentasRepuestoPage from "./modules/ventas/pages/VentasRepuestoPage";
 import UsuariosPage from "./modules/usuarios/pages/UsuariosPage";
 import ConfiguracionPage from "./modules/configuracion/pages/ConfiguracionPage";
 import OrdenImprimirPage from "./modules/ordenes/pages/OrdenImprimirPage";
+import CategoriasPage from "./modules/Inventario/pages/CategoriasPage";
 
 
 function AppRoutes() {
@@ -96,6 +97,19 @@ const user = useAuthStore((state) => state.user);
             )
           }
         />
+
+        <Route
+          path="/categorias"
+          element={
+              token && user?.rol === "ADMIN" ? (
+                  <DashboardLayout>
+                      <CategoriasPage />
+                  </DashboardLayout>
+              ) : (
+                  <Navigate to="/" />
+              )
+          }
+      />
 
         <Route
               path="/productos"

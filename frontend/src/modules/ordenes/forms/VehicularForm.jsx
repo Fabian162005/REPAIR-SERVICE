@@ -15,10 +15,6 @@ export default function VehicularForm({
     agregarServicio,
     eliminarServicio,
     actualizarServicio,
-
-    agregarRepuesto,
-    eliminarRepuesto,
-    actualizarRepuesto,
 }) {
     return (
         <>

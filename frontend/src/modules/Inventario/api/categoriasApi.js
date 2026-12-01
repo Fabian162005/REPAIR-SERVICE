@@ -1,55 +1,17 @@
 import api from "../../../api/axios";
 
-
 const categoriasApi = {
 
+    getAll: (params = {}) => api.get("/categorias-producto", { params }),
 
-    getAll:()=>{
+    getById: (id) => api.get(`/categorias-producto/${id}`),
 
-        return api.get("/categorias-producto");
+    create: (data) => api.post("/categorias-producto", data),
 
-    },
+    update: (id, data) => api.put(`/categorias-producto/${id}`, data),
 
-
-    getById:(id)=>{
-
-        return api.get(
-            `/categorias-producto/${id}`
-        );
-
-    },
-
-
-    create:(data)=>{
-
-        return api.post(
-            "/categorias-producto",
-            data
-        );
-
-    },
-
-
-    update:(id,data)=>{
-
-        return api.put(
-            `/categorias-producto/${id}`,
-            data
-        );
-
-    },
-
-
-    remove:(id)=>{
-
-        return api.delete(
-            `/categorias-producto/${id}`
-        );
-
-    }
-
+    remove: (id) => api.delete(`/categorias-producto/${id}`),
 
 };
-
 
 export default categoriasApi;

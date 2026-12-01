@@ -1,7 +1,9 @@
 import api from "../../../api/axios";
 
-export const getOrdenes = (buscar = "") =>
-    api.get(`/ordenes-servicio?buscar=${buscar}`);
+export const getOrdenes = (buscar = "", tipoRubro = "", page = 1) =>
+    api.get("/ordenes-servicio", {
+        params: { buscar, tipo_rubro: tipoRubro, page },
+    });
 
 export const getOrden = (id) =>
     api.get(`/ordenes-servicio/${id}`);

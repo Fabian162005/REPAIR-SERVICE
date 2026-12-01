@@ -4,6 +4,7 @@ export default function EquipoTable({
     equipos,
     onEdit,
     onDelete,
+    puedeEliminar = false,
 }) {
     return (
         <Table
@@ -44,12 +45,9 @@ export default function EquipoTable({
                         <td>{equipo.id}</td>
 
                         <td>
-
                             {equipo.cliente?.razon_social ||
-
-                                `${equipo.cliente?.nombres || ""}
-                                 ${equipo.cliente?.apellidos || ""}`}
-
+                                `${equipo.cliente?.nombres || ""} ${equipo.cliente?.apellidos || ""}`.trim() ||
+                                "-"}
                         </td>
 
                         <td>
@@ -65,7 +63,7 @@ export default function EquipoTable({
                         </td>
 
                         <td>
-                            {equipo.numero_serie}
+                            {equipo.numero_serie || "-"}
                         </td>
 
                         <td>
@@ -81,15 +79,17 @@ export default function EquipoTable({
                                 Editar
                             </Button>
 
-                            <Button
-                                size="sm"
-                                variant="danger"
-                                onClick={() =>
-                                    onDelete(equipo.id)
-                                }
-                            >
-                                Eliminar
-                            </Button>
+                            {puedeEliminar && (
+                                <Button
+                                    size="sm"
+                                    variant="danger"
+                                    onClick={() =>
+                                        onDelete(equipo.id)
+                                    }
+                                >
+                                    Eliminar
+                                </Button>
+                            )}
 
                         </td>
 

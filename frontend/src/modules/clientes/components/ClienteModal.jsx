@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
+import obtenerMensajeError from "../../../utils/obtenerMensajeError";
 
 import {
   crearCliente,
@@ -83,13 +84,12 @@ const handleGuardar = async () => {
 
     console.error(error);
 
-    Swal.fire({
-      icon: "error",
-      title: "Error",
-      text: "No se pudo guardar"
-    });
-
-  }
+    Swal.fire(
+        "No se pudo guardar el cliente",
+        obtenerMensajeError(error),
+        "error"
+    );
+}
 
 };
 

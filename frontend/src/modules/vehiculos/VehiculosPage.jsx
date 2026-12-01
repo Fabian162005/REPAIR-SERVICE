@@ -1,29 +1,26 @@
 import { useEffect, useState } from "react";
-import api from "../../api/axios";
+import Swal from "sweetalert2";
+
 import VehiculoModal from "./components/VehiculoModal";
 import EliminarVehiculoModal from "./components/EliminarVehiculoModal";
 
-import {
-getVehiculos
-} from "./services/vehiculoService";
+import { getVehiculos } from "./services/vehiculoService";
+
+import obtenerMensajeError from "../../utils/obtenerMensajeError";
+import useAuthStore from "../../store/authStore";
 
 function VehiculosPage() {
+
+    const esAdmin = useAuthStore((s) => s.user?.rol) === "ADMIN";
 
     const [vehiculos, setVehiculos] = useState([]);
     const [loading, setLoading] = useState(true);
 
+    const [showModal, setShowModal] = useState(false);
+    const [showEliminar, setShowEliminar] = useState(false);
 
-    const [showModal,setShowModal]=
-    useState(false);
-
-    const [showEliminar,setShowEliminar]=
-    useState(false);
-
-    const [vehiculoEditar,setVehiculoEditar]=
-    useState(null);
-
-    const [vehiculoEliminar,setVehiculoEliminar]=
-    useState(null);
+    const [vehiculoEditar, setVehiculoEditar] = useState(null);
+    const [vehiculoEliminar, setVehiculoEliminar] = useState(null);
 
     const cargarVehiculos = async () => {
 
@@ -31,16 +28,19 @@ function VehiculosPage() {
 
             setLoading(true);
 
-            const res =
-            await getVehiculos();
+            const res = await getVehiculos();
 
-setVehiculos(
-    res.data.data || res.data
-);
+            setVehiculos(res.data.data || res.data || []);
 
         } catch (error) {
 
             console.error("Error cargando vehículos:", error);
+
+            Swal.fire(
+                "Error",
+                obtenerMensajeError(error, "No se pudieron cargar los vehículos."),
+                "error"
+            );
 
         } finally {
 
@@ -51,18 +51,28 @@ setVehiculos(
     };
 
     useEffect(() => {
-
         cargarVehiculos();
-
     }, []);
 
     return (
 
         <div className="p-4">
 
-            <h3 className="mb-4">
-                Vehículos
-            </h3>
+            <div className="d-flex justify-content-between align-items-center mb-4">
+
+                <h3 className="mb-0">Vehículos</h3>
+
+                <button
+                    className="btn btn-success"
+                    onClick={() => {
+                        setVehiculoEditar(null);
+                        setShowModal(true);
+                    }}
+                >
+                    Nuevo Vehículo
+                </button>
+
+            </div>
 
             {loading && <p>Cargando...</p>}
 
@@ -72,34 +82,12 @@ setVehiculos(
 
             {!loading && vehiculos.length > 0 && (
 
-
-
                 <div className="table-responsive">
 
-                    <button
-                    className="btn btn-success mb-4 me-5"
-
-                    onClick={()=>{
-
-                    setVehiculoEditar(null);
-
-                    setShowModal(true);
-
-                    }}
-
-                    >
-
-                    Nuevo Vehículo
-
-                    </button>
-                                        
-
-                    <table className="table table-hover">
+                    <table className="table table-hover align-middle">
 
                         <thead className="table-dark">
-
                             <tr>
-
                                 <th>Placa</th>
                                 <th>Cliente</th>
                                 <th>Marca</th>
@@ -108,10 +96,7 @@ setVehiculos(
                                 <th>Tipo</th>
                                 <th>Combustible</th>
                                 <th>Acciones</th>
-
-                               
                             </tr>
-
                         </thead>
 
                         <tbody>
@@ -136,41 +121,30 @@ setVehiculos(
 
                                     <td>
 
-                                                                    <button
-                                                                    className="btn btn-warning btn-sm me-2"
+                                        <button
+                                            className="btn btn-warning btn-sm me-2"
+                                            onClick={() => {
+                                                setVehiculoEditar(v);
+                                                setShowModal(true);
+                                            }}
+                                        >
+                                            Editar
+                                        </button>
 
-                                                                    onClick={()=>{
+                                        {esAdmin && (
+                                            <button
+                                                className="btn btn-danger btn-sm"
+                                                onClick={() => {
+                                                    setVehiculoEliminar(v);
+                                                    setShowEliminar(true);
+                                                }}
+                                            >
+                                                Eliminar
+                                            </button>
+                                        )}
 
-                                                                    setVehiculoEditar(v);
+                                    </td>
 
-                                                                    setShowModal(true);
-
-                                                                    }}
-
-                                                                    >
-
-                                                                    Editar
-
-                                                                    </button>
-
-                                                                    <button
-                                                                    className="btn btn-danger btn-sm"
-
-                                                                    onClick={()=>{
-
-                                                                    setVehiculoEliminar(v);
-
-                                                                    setShowEliminar(true);
-
-                                                                    }}
-
-                                                                    >
-
-                                                                    Eliminar
-
-                                                                    </button>
-
-                                                                    </td>
                                 </tr>
 
                             ))}
@@ -179,53 +153,28 @@ setVehiculos(
 
                     </table>
 
-                    <VehiculoModal
-
-                    show={showModal}
-
-                    handleClose={()=>
-                    setShowModal(false)
-                    }
-
-                    vehiculo={
-                    vehiculoEditar
-                    }
-
-                    onSuccess={
-                    cargarVehiculos
-                    }
-
-                    />
-
-                    <EliminarVehiculoModal
-
-                    show={showEliminar}
-
-                    handleClose={()=>
-                    setShowEliminar(false)
-                    }
-
-                    vehiculo={
-                    vehiculoEliminar
-                    }
-
-                    onSuccess={
-                    cargarVehiculos
-                    }
-
-                    />
-
                 </div>
 
             )}
 
+            <VehiculoModal
+                show={showModal}
+                handleClose={() => setShowModal(false)}
+                vehiculo={vehiculoEditar}
+                onSuccess={cargarVehiculos}
+            />
+
+            <EliminarVehiculoModal
+                show={showEliminar}
+                handleClose={() => setShowEliminar(false)}
+                vehiculo={vehiculoEliminar}
+                onSuccess={cargarVehiculos}
+            />
+
         </div>
 
     );
-    
 
 }
-
-
 
 export default VehiculosPage;

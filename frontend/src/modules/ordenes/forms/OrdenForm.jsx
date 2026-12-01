@@ -6,9 +6,7 @@ import {
 
 import TecnologiaForm from "./TecnologiaForm";
 import VehicularForm from "./VehicularForm";
-import useDetalleOrden from "../hooks/useDetalleOrden";
 
-import { useEffect } from "react";
 
 export default function OrdenForm({
     formData,
@@ -18,74 +16,14 @@ export default function OrdenForm({
     vehiculos,
 
     setFormData,
-
+    agregarServicio,
+    eliminarServicio,
+    actualizarServicio,
     archivos,
     handleArchivos,
     archivosExistentes
 }) {
 
-const {
-    agregarServicio,
-    eliminarServicio,
-    actualizarServicio,
-    agregarRepuesto,
-    eliminarRepuesto,
-    actualizarRepuesto,
-} = useDetalleOrden(setFormData);
-
-useEffect(() => {
-
-    const totalServicios =
-
-        (formData.detalles || [])
-            .reduce(
-
-                (acc, item) =>
-
-                    acc +
-                    Number(item.precio || 0),
-
-                0
-            );
-
-    const totalRepuestos =
-
-        (formData.repuestos || [])
-            .reduce(
-
-                (acc, item) =>
-
-                    acc +
-                    Number(item.subtotal || 0),
-
-                0
-            );
-
-    const totalCalculado =
-
-        totalServicios +
-        totalRepuestos;
-
-    if (
-        Number(formData.total || 0)
-        !==
-        totalCalculado
-    ) {
-
-        setFormData(prev => ({
-
-            ...prev,
-
-            total: totalCalculado
-
-        }));
-
-    }
-
-}, [
-    formData.detalles,
-    formData.repuestos
-]);
 
 
 
@@ -143,9 +81,6 @@ useEffect(() => {
             agregarServicio={agregarServicio}
             eliminarServicio={eliminarServicio}
             actualizarServicio={actualizarServicio}
-            agregarRepuesto={agregarRepuesto}
-            eliminarRepuesto={eliminarRepuesto}
-            actualizarRepuesto={actualizarRepuesto}
         />
 
     ) : (
@@ -162,10 +97,6 @@ useEffect(() => {
             agregarServicio={agregarServicio}
             eliminarServicio={eliminarServicio}
             actualizarServicio={actualizarServicio}
-
-            agregarRepuesto={agregarRepuesto}
-            eliminarRepuesto={eliminarRepuesto}
-            actualizarRepuesto={actualizarRepuesto}
         />
 
     )} 

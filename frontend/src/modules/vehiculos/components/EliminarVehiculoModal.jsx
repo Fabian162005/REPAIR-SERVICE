@@ -1,94 +1,89 @@
-import {
-deleteVehiculo
-} from "../services/vehiculoService";
+import { useState } from "react";
+import Swal from "sweetalert2";
 
-function EliminarVehiculoModal({
-show,
-handleClose,
-vehiculo,
-onSuccess
-}) {
+import { deleteVehiculo } from "../services/vehiculoService";
+import obtenerMensajeError from "../../../utils/obtenerMensajeError";
 
-if(!show) return null;
+function EliminarVehiculoModal({ show, handleClose, vehiculo, onSuccess }) {
 
-const eliminar=async()=>{
+    const [eliminando, setEliminando] = useState(false);
 
-await deleteVehiculo(
-vehiculo.id
-);
+    if (!show) return null;
 
-onSuccess();
+    const eliminar = async () => {
 
-handleClose();
+        if (eliminando) return;
 
-};
+        try {
 
-return(
+            setEliminando(true);
 
-        <div
-        className="modal d-block"
-        style={{
-        background:"rgba(0,0,0,.4)"
-        }}
-        >
+            await deleteVehiculo(vehiculo.id);
 
-        <div className="modal-dialog">
+            await onSuccess();
 
-        <div className="modal-content">
+            handleClose();
 
-        <div className="modal-header">
+            Swal.fire({
+                icon: "success",
+                title: "Vehículo eliminado",
+                timer: 1300,
+                showConfirmButton: false,
+            });
 
-        <h5>
+        } catch (error) {
 
-        Eliminar Vehículo
+            console.error(error);
 
-        </h5>
+            Swal.fire(
+                "No se pudo eliminar",
+                obtenerMensajeError(error, "No se pudo eliminar el vehículo."),
+                "error"
+            );
 
-        </div>
+        } finally {
 
-        <div className="modal-body">
+            setEliminando(false);
 
-        ¿Eliminar vehículo
-        <b>
+        }
 
-        {" "}
-        {vehiculo?.placa}
+    };
 
-        </b>
+    return (
 
-        ?
+        <div className="modal d-block" style={{ background: "rgba(0,0,0,.4)" }}>
 
-        </div>
+            <div className="modal-dialog">
 
-        <div className="modal-footer">
+                <div className="modal-content">
 
-        <button
-        className="btn btn-secondary"
-        onClick={handleClose}
-        >
+                    <div className="modal-header">
+                        <h5>Eliminar Vehículo</h5>
+                    </div>
 
-        Cancelar
+                    <div className="modal-body">
+                        ¿Eliminar vehículo <b>{vehiculo?.placa}</b>?
+                    </div>
 
-        </button>
+                    <div className="modal-footer">
 
-        <button
-        className="btn btn-danger"
-        onClick={eliminar}
-        >
+                        <button className="btn btn-secondary" onClick={handleClose}>
+                            Cancelar
+                        </button>
 
-        Eliminar
+                        <button className="btn btn-danger" onClick={eliminar} disabled={eliminando}>
+                            {eliminando ? "Eliminando..." : "Eliminar"}
+                        </button>
 
-        </button>
+                    </div>
 
-        </div>
+                </div>
 
-        </div>
+            </div>
 
         </div>
 
-        </div>
-
-        );
+    );
 
 }
 

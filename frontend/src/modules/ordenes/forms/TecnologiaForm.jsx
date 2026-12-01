@@ -14,9 +14,6 @@ export default function TecnologiaForm({
     agregarServicio,
     eliminarServicio,
     actualizarServicio,
-    agregarRepuesto,
-    eliminarRepuesto,
-    actualizarRepuesto,
 }) {
     return (
         <>

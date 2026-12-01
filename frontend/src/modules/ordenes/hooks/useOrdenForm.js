@@ -49,13 +49,10 @@ export default function useOrdenForm({
     // ==========================
 
     const {
-        agregarServicio,
-        eliminarServicio,
-        actualizarServicio,
-        agregarRepuesto,
-        eliminarRepuesto,
-        actualizarRepuesto,
-    } = useDetalleOrden(setFormData);
+    agregarServicio,
+    eliminarServicio,
+    actualizarServicio,
+} = useDetalleOrden(setFormData);
 
     
 
@@ -113,24 +110,30 @@ useEffect(() => {
     // Catálogos
     // ==========================
 
- const {
- clientes,
- equipos,
- vehiculos,
-} = useCatalogosOrden(formData.cliente_id);
+const {
+    clientes,
+    equipos,
+    vehiculos,
+} = useCatalogosOrden(formData.cliente_id, {
+    equipo: orden?.equipo,
+    vehiculo: orden?.vehiculo,
+});
 
     // ==========================
     // Cambios del Formulario
     // ==========================
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+    const { name, value } = e.target;
 
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
+    setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+
+        // Al cambiar de cliente, el equipo o vehículo anterior ya no le pertenece
+        ...(name === "cliente_id" && { equipo_id: "", vehiculo_id: "" }),
+    }));
+};
 
     // ==========================
     // Calcular Total
@@ -276,9 +279,5 @@ if (orden && !esAdmin) {
         agregarServicio,
         eliminarServicio,
         actualizarServicio,
-
-        agregarRepuesto,
-        eliminarRepuesto,
-        actualizarRepuesto,
     };
 }
